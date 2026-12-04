@@ -1,808 +1,1051 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Конструктор схем и сетей</title>
-  <style>
-    :root {
-      --bg-canvas: #0f172a;
-      --grid-color: rgba(148, 163, 184, 0.12);
-      --panel-bg: rgba(30, 41, 59, 0.92);
-      --border-color: rgba(148, 163, 184, 0.25);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-    }
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+		<title>Конструктор схем и сетей</title>
+		<style>
+			:root {
+			--bg-canvas: #0f172a;
+			--grid-color: rgba(148, 163, 184, 0.12);
+			--panel-bg: rgba(30, 41, 59, 0.94);
+			--border-color: rgba(148, 163, 184, 0.25);
+			--text-main: #f8fafc;
+			--text-muted: #94a3b8;
+			--accent: #3b82f6;
+			--accent-hover: #2563eb;
+			--danger: #ef4444;
+			}
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-    }
+			* {
+			box-sizing: border-box;
+			user-select: none;
+			-webkit-user-select: none;
+			-webkit-tap-highlight-color: transparent;
+			}
 
-    body, html {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-    }
+			body, html {
+			margin: 0;
+			padding: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			overscroll-behavior: none;
+			touch-action: none;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+			background-color: var(--bg-canvas);
+			color: var(--text-main);
+			}
 
-    /* Верхняя панель инструментов */
-    .toolbar {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-color);
-      padding: 8px 14px;
-      border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      flex-wrap: wrap;
-      max-width: 95vw;
-    }
+			/* Верхняя панель инструментов */
+			.toolbar {
+			position: fixed;
+			top: 12px;
+			left: 50%;
+			transform: translateX(-50%);
+			z-index: 100;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			background: var(--panel-bg);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			border: 1px solid var(--border-color);
+			padding: 8px 12px;
+			border-radius: 14px;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+			max-width: calc(100vw - 24px);
+			overflow-x: auto;
+			scrollbar-width: none;
+			touch-action: pan-x;
+			}
 
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+			.toolbar::-webkit-scrollbar {
+			display: none;
+			}
 
-    .divider {
-      width: 1px;
-      height: 24px;
-      background: var(--border-color);
-      margin: 0 4px;
-    }
+			.toolbar-group {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-shrink: 0;
+			}
 
-    button, select {
-      background: rgba(51, 65, 85, 0.7);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+			.divider {
+			width: 1px;
+			height: 24px;
+			background: var(--border-color);
+			margin: 0 2px;
+			flex-shrink: 0;
+			}
 
-    button:hover, select:hover {
-      background: rgba(71, 85, 105, 0.9);
-      border-color: rgba(148, 163, 184, 0.5);
-    }
+			button, select {
+			background: rgba(51, 65, 85, 0.75);
+			color: var(--text-main);
+			border: 1px solid var(--border-color);
+			border-radius: 8px;
+			padding: 8px 12px;
+			font-size: 13px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			white-space: nowrap;
+			min-height: 36px;
+			}
 
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
+			button:hover, select:hover {
+			background: rgba(71, 85, 105, 0.9);
+			border-color: rgba(148, 163, 184, 0.5);
+			}
 
-    button.primary:hover {
-      background: var(--accent-hover);
-    }
+			button.primary {
+			background: var(--accent);
+			border-color: var(--accent);
+			}
 
-    button.active-mode {
-      background: #10b981;
-      border-color: #10b981;
-      color: #fff;
-    }
+			button.primary:hover {
+			background: var(--accent-hover);
+			}
 
-    button.danger:hover {
-      background: var(--danger);
-      border-color: var(--danger);
-    }
+			button.active-mode {
+			background: #10b981;
+			border-color: #10b981;
+			color: #fff;
+			}
 
-    /* Рабочее поле */
-    #viewport {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      overflow: hidden;
-      cursor: grab;
-      background-image: 
-        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
+			button.danger:hover {
+			background: var(--danger);
+			border-color: var(--danger);
+			}
 
-    #viewport.panning {
-      cursor: grabbing;
-    }
+			/* Рабочее поле */
+			#viewport {
+			width: 100%;
+			height: 100%;
+			position: relative;
+			overflow: hidden;
+			cursor: grab;
+			touch-action: none;
+			background-image:
+			linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+			background-size: 28px 28px;
+			}
 
-    #world {
-      position: absolute;
-      top: 0;
-      left: 0;
-      transform-origin: 0 0;
-      width: 1px;
-      height: 1px;
-    }
+			#viewport.panning {
+			cursor: grabbing;
+			}
 
-    /* SVG слой для линий */
-    #connections-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 10000px;
-      height: 10000px;
-      pointer-events: none;
-      overflow: visible;
-    }
+			#world {
+			position: absolute;
+			top: 0;
+			left: 0;
+			transform-origin: 0 0;
+			width: 1px;
+			height: 1px;
+			}
 
-    .edge-path {
-      fill: none;
-      stroke-width: 2.5;
-      pointer-events: stroke;
-      cursor: pointer;
-      transition: stroke-width 0.15s;
-    }
+			/* SVG слой для линий */
+			#connections-layer {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 10000px;
+			height: 10000px;
+			pointer-events: none;
+			overflow: visible;
+			}
 
-    .edge-path:hover {
-      stroke-width: 4.5;
-      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
-    }
+			.edge-hit-area {
+			fill: none;
+			stroke: transparent;
+			stroke-width: 22px;
+			pointer-events: stroke;
+			cursor: pointer;
+			}
 
-    .edge-label {
-      fill: #cbd5e1;
-      font-size: 11px;
-      font-weight: 600;
-      text-anchor: middle;
-      pointer-events: none;
-    }
+			.edge-path {
+			fill: none;
+			stroke-width: 2.5;
+			pointer-events: none;
+			transition: stroke-width 0.15s;
+			}
 
-    /* Плашки (узлы) */
-    .node {
-      position: absolute;
-      min-width: 160px;
-      max-width: 280px;
-      background: #1e293b;
-      border: 2px solid #3b82f6;
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      cursor: move;
-      transition: box-shadow 0.15s, transform 0.05s;
-      z-index: 10;
-    }
+			.edge-group:hover .edge-path {
+			stroke-width: 4.5;
+			filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+			}
 
-    .node:hover {
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      z-index: 20;
-    }
+			.edge-label {
+			fill: #cbd5e1;
+			font-size: 12px;
+			font-weight: 600;
+			text-anchor: middle;
+			pointer-events: none;
+			}
 
-    .node.selected {
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 12px 28px rgba(0, 0, 0, 0.6);
-      z-index: 25;
-    }
+			/* Плашки (узлы) */
+			.node {
+			position: absolute;
+			min-width: 155px;
+			max-width: 270px;
+			background: #1e293b;
+			border: 2px solid #3b82f6;
+			border-radius: 12px;
+			padding: 12px 14px;
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+			cursor: move;
+			touch-action: none;
+			transition: box-shadow 0.15s;
+			z-index: 10;
+			}
 
-    .node.connect-source {
-      box-shadow: 0 0 0 4px #10b981;
-    }
+			.node:hover {
+			box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+			z-index: 20;
+			}
 
-    .node-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
+			.node.selected {
+			box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.38), 0 12px 28px rgba(0, 0, 0, 0.6);
+			z-index: 25;
+			}
 
-    .node-badge {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-    }
+			.node.connect-source {
+			box-shadow: 0 0 0 4px #10b981;
+			}
 
-    .node-actions {
-      display: flex;
-      gap: 4px;
-      opacity: 0.4;
-      transition: opacity 0.15s;
-    }
+			.node-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 6px;
+			gap: 8px;
+			}
 
-    .node:hover .node-actions {
-      opacity: 1;
-    }
+			.node-badge {
+			font-size: 10px;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			padding: 2px 6px;
+			border-radius: 4px;
+			background: rgba(255, 255, 255, 0.1);
+			color: var(--text-muted);
+			}
 
-    .node-btn {
-      background: transparent;
-      border: none;
-      padding: 2px 4px;
-      font-size: 12px;
-      color: var(--text-muted);
-      border-radius: 4px;
-    }
+			.node-actions {
+			display: flex;
+			gap: 4px;
+			opacity: 0.65;
+			transition: opacity 0.15s;
+			}
 
-    .node-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
+			.node:hover .node-actions,
+			.node.selected .node-actions {
+			opacity: 1;
+			}
 
-    .node-title {
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.35;
-      word-wrap: break-word;
-      user-select: text;
-      cursor: text;
-      outline: none;
-    }
+			.node-btn {
+			background: rgba(255, 255, 255, 0.06);
+			border: none;
+			padding: 4px 7px;
+			min-height: 26px;
+			font-size: 13px;
+			color: var(--text-muted);
+			border-radius: 6px;
+			}
 
-    .node-title:focus {
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 4px;
-      padding: 2px 4px;
-      margin: -2px -4px;
-    }
+			.node-btn:hover, .node-btn:active {
+			background: rgba(255, 255, 255, 0.18);
+			color: #fff;
+			}
 
-    /* Порты для удобного соединения */
-    .port {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      background: #f8fafc;
-      border: 2px solid #3b82f6;
-      border-radius: 50%;
-      cursor: crosshair;
-      opacity: 0;
-      transition: opacity 0.15s, transform 0.15s;
-    }
+			.node-title {
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 1.35;
+			word-wrap: break-word;
+			user-select: text;
+			-webkit-user-select: text;
+			cursor: text;
+			outline: none;
+			min-height: 20px;
+			}
 
-    .node:hover .port, .port.active {
-      opacity: 1;
-    }
+			.node-title:focus {
+			background: rgba(15, 23, 42, 0.7);
+			border-radius: 4px;
+			padding: 2px 4px;
+			margin: -2px -4px;
+			}
 
-    .port:hover {
-      transform: scale(1.3);
-      background: #10b981;
-      border-color: #fff;
-    }
+			/* Порты для удобного соединения (на ПК и телефоне) */
+			.port {
+			position: absolute;
+			width: 16px;
+			height: 16px;
+			background: #f8fafc;
+			border: 2.5px solid #3b82f6;
+			border-radius: 50%;
+			cursor: crosshair;
+			touch-action: none;
+			opacity: 0;
+			transition: opacity 0.15s, transform 0.15s;
+			z-index: 30;
+			}
 
-    .port-top { top: -7px; left: 50%; transform: translateX(-50%); }
-    .port-bottom { bottom: -7px; left: 50%; transform: translateX(-50%); }
-    .port-left { left: -7px; top: 50%; transform: translateY(-50%); }
-    .port-right { right: -7px; top: 50%; transform: translateY(-50%); }
+			.node:hover .port,
+			.node.selected .port,
+			.port.active {
+			opacity: 1;
+			}
 
-    /* Подсказки внизу */
-    .hint-bar {
-      position: fixed;
-      bottom: 14px;
-      left: 16px;
-      z-index: 90;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
+			.port:hover, .port:active {
+			transform: scale(1.25);
+			background: #10b981;
+			border-color: #fff;
+			}
 
-    .zoom-indicator {
-      position: fixed;
-      bottom: 14px;
-      right: 16px;
-      z-index: 90;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      color: var(--text-main);
-    }
+			.port-top { top: -9px; left: 50%; transform: translateX(-50%); }
+			.port-bottom { bottom: -9px; left: 50%; transform: translateX(-50%); }
+			.port-left { left: -9px; top: 50%; transform: translateY(-50%); }
+			.port-right { right: -9px; top: 50%; transform: translateY(-50%); }
 
-    /* Палитра цветов */
-    .color-dots {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
+			/* Пустое состояние (подсказка на чистом холсте) */
+			#empty-placeholder {
+			position: fixed;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			text-align: center;
+			color: var(--text-muted);
+			pointer-events: none;
+			padding: 20px;
+			max-width: 340px;
+			z-index: 5;
+			}
 
-    .color-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
+			#empty-placeholder h3 {
+			margin: 0 0 8px 0;
+			font-size: 16px;
+			color: var(--text-main);
+			font-weight: 600;
+			}
 
-    .color-dot.active {
-      border-color: #fff;
-      transform: scale(1.15);
-    }
-  </style>
-</head>
-<body>
+			#empty-placeholder p {
+			margin: 0;
+			font-size: 13px;
+			line-height: 1.5;
+			}
 
-  <!-- Верхняя панель -->
-  <div class="toolbar">
-    <div class="toolbar-group">
-      <button class="primary" id="btn-add-node">+ Плашка</button>
-      <button id="btn-connect-mode" title="Кликните по первой плашке, затем по второй">🔗 Связать</button>
-    </div>
+			/* Подсказки и кнопки зума внизу */
+			.hint-bar {
+			position: fixed;
+			bottom: 12px;
+			left: 12px;
+			right: 145px;
+			z-index: 90;
+			background: var(--panel-bg);
+			border: 1px solid var(--border-color);
+			padding: 8px 12px;
+			border-radius: 10px;
+			font-size: 12px;
+			color: var(--text-muted);
+			pointer-events: none;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			}
 
-    <div class="divider"></div>
+			.zoom-controls {
+			position: fixed;
+			bottom: 12px;
+			right: 12px;
+			z-index: 90;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			background: var(--panel-bg);
+			border: 1px solid var(--border-color);
+			padding: 4px 6px;
+			border-radius: 10px;
+			}
 
-    <div class="toolbar-group">
-      <span style="font-size: 12px; color: var(--text-muted);">Тип связи:</span>
-      <select id="edge-type-select" title="Выберите стиль создаваемых связей">
-        <option value="sequential">➡️ Последовательная (этап)</option>
-        <option value="parallel">🔀 Параллельная (ветвление)</option>
-        <option value="network">🕸️ Сетевая (общая связь)</option>
-      </select>
-    </div>
+			.zoom-btn {
+			padding: 4px 9px;
+			min-height: 28px;
+			font-size: 14px;
+			font-weight: 700;
+			}
 
-    <div class="divider"></div>
+			.zoom-indicator {
+			font-size: 12px;
+			color: var(--text-main);
+			min-width: 42px;
+			text-align: center;
+			}
 
-    <div class="toolbar-group color-dots" id="color-picker" title="Цвет новой или выбранной плашки">
-      <div class="color-dot active" data-color="#3b82f6" style="background: #3b82f6;"></div>
-      <div class="color-dot" data-color="#10b981" style="background: #10b981;"></div>
-      <div class="color-dot" data-color="#f59e0b" style="background: #f59e0b;"></div>
-      <div class="color-dot" data-color="#ef4444" style="background: #ef4444;"></div>
-      <div class="color-dot" data-color="#a855f7" style="background: #a855f7;"></div>
-      <div class="color-dot" data-color="#64748b" style="background: #64748b;"></div>
-    </div>
+			/* Палитра цветов */
+			.color-dots {
+			display: flex;
+			gap: 6px;
+			align-items: center;
+			}
 
-    <div class="divider"></div>
+			.color-dot {
+			width: 20px;
+			height: 20px;
+			border-radius: 50%;
+			cursor: pointer;
+			border: 2px solid transparent;
+			flex-shrink: 0;
+			}
 
-    <div class="toolbar-group">
-      <button id="btn-preset-seq" title="Пример последовательной цепочки">Цепочка</button>
-      <button id="btn-preset-par" title="Пример параллельного выполнения">Параллель</button>
-      <button id="btn-preset-net" title="Пример общей сети">Сеть</button>
-    </div>
+			.color-dot.active {
+			border-color: #fff;
+			transform: scale(1.15);
+			}
 
-    <div class="divider"></div>
+			/* Адаптация под мобильные экраны */
+			@media (max-width: 768px) {
+			.toolbar {
+			top: 8px;
+			padding: 6px 10px;
+			gap: 6px;
+			max-width: calc(100vw - 16px);
+			}
 
-    <div class="toolbar-group">
-      <button id="btn-export" title="Скачать JSON">💾 Экспорт</button>
-      <button id="btn-import" title="Загрузить JSON">📂 Импорт</button>
-      <input type="file" id="file-input" accept=".json" style="display: none;" />
-      <button class="danger" id="btn-clear" title="Очистить холст">🗑️</button>
-    </div>
-  </div>
+			button, select {
+			padding: 6px 10px;
+			font-size: 12px;
+			min-height: 34px;
+			}
 
-  <!-- Интерактивное поле -->
-  <div id="viewport">
-    <div id="world">
-      <svg id="connections-layer">
-        <defs>
-          <!-- Стрелка для последовательной связи -->
-          <marker id="arrow-seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38bdf8" />
-          </marker>
-          <!-- Стрелка для параллельной связи -->
-          <marker id="arrow-par" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#34d399" />
-          </marker>
-        </defs>
-        <g id="edges-group"></g>
-        <path id="temp-edge" class="edge-path" stroke="#10b981" stroke-dasharray="6,4" style="display: none;" />
-      </svg>
-      <div id="nodes-layer"></div>
-    </div>
-  </div>
+			.hide-mobile {
+			display: none;
+			}
 
-  <div class="hint-bar">
-    💡 <b>Двойной клик</b> по пустому месту — новая плашка • <b>Клик по тексту</b> — редактировать • <b>Клик по линии</b> — удалить связь • <b>Колесико</b> — масштаб
-  </div>
-  <div class="zoom-indicator" id="zoom-label">100%</div>
+			.node {
+			min-width: 145px;
+			max-width: 230px;
+			padding: 10px 12px;
+			}
 
-  <script>
-    // Состояние приложения
-    const state = {
-      nodes: [],
-      edges: [],
-      pan: { x: 100, y: 120 },
-      scale: 1,
-      selectedNodeId: null,
-      connectMode: false,
-      connectSourceId: null,
-      activeColor: '#3b82f6',
-      nextId: 1
-    };
+			.port {
+			width: 20px;
+			height: 20px;
+			}
 
-    // DOM элементы
-    const viewport = document.getElementById('viewport');
-    const world = document.getElementById('world');
-    const nodesLayer = document.getElementById('nodes-layer');
-    const edgesGroup = document.getElementById('edges-group');
-    const tempEdge = document.getElementById('temp-edge');
-    const zoomLabel = document.getElementById('zoom-label');
-    const edgeTypeSelect = document.getElementById('edge-type-select');
-    const btnConnectMode = document.getElementById('btn-connect-mode');
+			.port-top { top: -11px; }
+			.port-bottom { bottom: -11px; }
+			.port-left { left: -11px; }
+			.port-right { right: -11px; }
 
-    // Инициализация из localStorage или демо-схемой
-    function init() {
-      const saved = localStorage.getItem('node_network_data');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          state.nodes = parsed.nodes || [];
-          state.edges = parsed.edges || [];
-          state.nextId = parsed.nextId || (state.nodes.length + 1);
+			.hint-bar {
+			display: none;
+			}
+			}
+		</style>
+	</head>
+	<body>
+
+		<!-- Верхняя панель -->
+		<div class="toolbar">
+			<div class="toolbar-group">
+				<button class="primary" id="btn-add-node">+ Плашка</button>
+				<button id="btn-connect-mode" title="Нажмите на первую плашку, затем на вторую">🔗 Связать</button>
+			</div>
+
+			<div class="divider"></div>
+
+			<div class="toolbar-group">
+				<span class="hide-mobile" style="font-size: 12px; color: var(--text-muted);">Связь:</span>
+				<select id="edge-type-select" title="Выберите стиль создаваемых связей">
+					<option value="sequential">➡️ Последовательная</option>
+					<option value="parallel">🔀 Параллельная</option>
+					<option value="network">🕸️ Сетевая</option>
+				</select>
+			</div>
+
+			<div class="divider"></div>
+
+			<div class="toolbar-group color-dots" id="color-picker" title="Цвет новой или выбранной плашки">
+				<div class="color-dot active" data-color="#3b82f6" style="background: #3b82f6;"></div>
+				<div class="color-dot" data-color="#10b981" style="background: #10b981;"></div>
+				<div class="color-dot" data-color="#f59e0b" style="background: #f59e0b;"></div>
+				<div class="color-dot" data-color="#ef4444" style="background: #ef4444;"></div>
+				<div class="color-dot" data-color="#a855f7" style="background: #a855f7;"></div>
+				<div class="color-dot" data-color="#64748b" style="background: #64748b;"></div>
+			</div>
+
+			<div class="divider"></div>
+
+			<div class="toolbar-group">
+				<button id="btn-preset-seq" title="Пример последовательной цепочки">Цепочка</button>
+				<button id="btn-preset-par" title="Пример параллельного выполнения">Параллель</button>
+				<button id="btn-preset-net" title="Пример общей сети">Сеть</button>
+			</div>
+
+			<div class="divider"></div>
+
+			<div class="toolbar-group">
+				<button id="btn-export" title="Скачать JSON">💾 Экспорт</button>
+				<button id="btn-import" title="Загрузить JSON">📂 Импорт</button>
+				<input type="file" id="file-input" accept=".json" style="display: none;" />
+				<button class="danger" id="btn-clear" title="Очистить холст">🗑️</button>
+			</div>
+		</div>
+
+		<!-- Подсказка на пустом экране -->
+		<div id="empty-placeholder">
+			<h3>Чистый холст</h3>
+			<p>
+				Нажмите <b>«+ Плашка»</b> сверху или сделайте <b>двойной клик / касание</b> по полю, чтобы добавить первый элемент.
+			</p>
+		</div>
+
+		<!-- Интерактивное поле -->
+		<div id="viewport">
+			<div id="world">
+				<svg id="connections-layer">
+					<defs>
+						<marker id="arrow-seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+							<path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#38bdf8" />
+						</marker>
+						<marker id="arrow-par" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+							<path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#34d399" />
+						</marker>
+					</defs>
+					<g id="edges-group"></g>
+					<path id="temp-edge" class="edge-path" stroke="#10b981" stroke-dasharray="6,4" style="display: none;" />
+				</svg>
+				<div id="nodes-layer"></div>
+			</div>
+		</div>
+
+		<div class="hint-bar">
+			💡 <b>Двойной клик</b> — новая плашка • <b>Нажатие на текст</b> — редактировать • <b>Нажатие на линию</b> — удалить связь
+		</div>
+
+		<div class="zoom-controls">
+			<button class="zoom-btn" id="btn-zoom-out" title="Уменьшить">−</button>
+			<div class="zoom-indicator" id="zoom-label">100%</div>
+			<button class="zoom-btn" id="btn-zoom-in" title="Увеличить">+</button>
+		</div>
+
+		<script>
+			// Состояние приложения (изначально пустой лист)
+			const state = {
+			nodes: [],
+			edges: [],
+			pan: { x: 0, y: 0 },
+			scale: 1,
+			selectedNodeId: null,
+			connectMode: false,
+			connectSourceId: null,
+			activeColor: '#3b82f6',
+			nextId: 1
+			};
+
+			// DOM элементы
+			const viewport = document.getElementById('viewport');
+			const world = document.getElementById('world');
+			const nodesLayer = document.getElementById('nodes-layer');
+			const edgesGroup = document.getElementById('edges-group');
+			const tempEdge = document.getElementById('temp-edge');
+			const zoomLabel = document.getElementById('zoom-label');
+			const edgeTypeSelect = document.getElementById('edge-type-select');
+			const btnConnectMode = document.getElementById('btn-connect-mode');
+			const emptyPlaceholder = document.getElementById('empty-placeholder');
+
+			// Инициализация из localStorage или пустой лист
+			function init() {
+			const saved = localStorage.getItem('node_network_data_v2');
+			if (saved) {
+			try {
+			const parsed = JSON.parse(saved);
+			state.nodes = parsed.nodes || [];
+			state.edges = parsed.edges || [];
+			state.nextId = parsed.nextId || (state.nodes.length + 1);
+			} catch (e) {
+			console.error('Ошибка чтения сохранения', e);
+			}
+			}
+			renderAll();
+			updateTransform();
+			}
+
+			function saveToStorage() {
+			localStorage.setItem('node_network_data_v2', JSON.stringify({
+			nodes: state.nodes,
+			edges: state.edges,
+			nextId: state.nextId
+			}));
+			updateEmptyState();
+			}
+
+			function updateEmptyState() {
+			emptyPlaceholder.style.display = state.nodes.length === 0 ? 'block' : 'none';
+			}
+
+			// Обновление трансформации поля
+			function updateTransform() {
+			world.style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.scale})`;
+			viewport.style.backgroundPosition = `${state.pan.x}px ${state.pan.y}px`;
+			viewport.style.backgroundSize = `${28 * state.scale}px ${28 * state.scale}px`;
+			zoomLabel.textContent = `${Math.round(state.scale * 100)}%`;
+			}
+
+			// Перевод клиентских координат (мышь или палец) в координаты холста
+			function screenToWorld(clientX, clientY) {
+			return {
+			x: (clientX - state.pan.x) / state.scale,
+			y: (clientY - state.pan.y) / state.scale
+			};
+			}
+
+			function getClientCoords(e) {
+			if (e.touches && e.touches.length > 0) {
+			return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+			}
+			if (e.changedTouches && e.changedTouches.length > 0) {
+			return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+			}
+			return { x: e.clientX, y: e.clientY };
+			}
+
+			// Создание плашки
+			function createNode(x, y, title = '', color = state.activeColor, tag = 'Узел') {
+			const id = 'node_' + state.nextId++;
+			const node = {
+			id,
+			x: Math.round(x),
+			y: Math.round(y),
+			title: title || `Плашка #${state.nextId - 1}`,
+			color,
+			tag
+			};
+			state.nodes.push(node);
+			renderNode(node);
+			saveToStorage();
+			return node;
+			}
+
+			// Создание связи
+			function createEdge(fromId, toId, type = edgeTypeSelect.value) {
+			if (!fromId || !toId || fromId === toId) return;
+			const exists = state.edges.some(e =>
+			(e.from === fromId && e.to === toId && e.type === type) ||
+			(type === 'network' && e.from === toId && e.to === fromId && e.type === 'network')
+			);
+			if (exists) return;
+
+			state.edges.push({
+			id: 'edge_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+			from: fromId,
+			to: toId,
+			type
+			});
+			renderEdges();
+			saveToStorage();
+			}
+
+			// Отрисовка одной плашки
+			function renderNode(node) {
+			let el = document.getElementById(node.id);
+			if (!el) {
+			el = document.createElement('div');
+			el.id = node.id;
+			el.className = 'node';
+			nodesLayer.appendChild(el);
+			setupNodeEvents(el, node);
+			}
+
+			el.style.left = node.x + 'px';
+			el.style.top = node.y + 'px';
+			el.style.borderColor = node.color;
+
+			el.classList.toggle('selected', state.selectedNodeId === node.id);
+			el.classList.toggle('connect-source', state.connectSourceId === node.id);
+
+			el.innerHTML = `
+			<div class="port port-top" data-node="${node.id}"></div>
+			<div class="port port-right" data-node="${node.id}"></div>
+			<div class="port port-bottom" data-node="${node.id}"></div>
+			<div class="port port-left" data-node="${node.id}"></div>
+			<div class="node-header">
+				<span class="node-badge" style="color: ${node.color};">${escapeHtml(node.tag)}</span>
+				<div class="node-actions">
+					<button class="node-btn btn-link-quick" title="Связать">🔗</button>
+					<button class="node-btn btn-del-node" title="Удалить">✕</button>
+				</div>
+			</div>
+			<div class="node-title" contenteditable="true" spellcheck="false">${escapeHtml(node.title)}</div>
+			`;
+
+			const titleEl = el.querySelector('.node-title');
+			titleEl.addEventListener('input', () => {
+			node.title = titleEl.innerText;
+			saveToStorage();
+			renderEdges();
+			});
+			titleEl.addEventListener('mousedown', e => e.stopPropagation());
+			titleEl.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+
+			el.querySelector('.btn-del-node').addEventListener('click', (e) => {
+			e.stopPropagation();
+			deleteNode(node.id);
+			});
+
+			el.querySelector('.btn-link-quick').addEventListener('click', (e) => {
+			e.stopPropagation();
+			startConnectionFrom(node.id);
+			});
+
+			// Протягивание линии от портов (мышь + тач)
+			el.querySelectorAll('.port').forEach(port => {
+			const handlePortStart = (e) => {
+			e.stopPropagation();
+			if (e.cancelable) e.preventDefault();
+			startDragConnection(node.id);
+			};
+			port.addEventListener('mousedown', handlePortStart);
+			port.addEventListener('touchstart', handlePortStart, { passive: false });
+			});
+			}
+
+			function escapeHtml(str) {
+			return String(str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;');
+			}
+
+			// События перетаскивания и выбора плашки (Мышь + Touch)
+			function setupNodeEvents(el, node) {
+			let isDragging = false;
+			let startPoint = { x: 0, y: 0 };
+			let startPos = { x: 0, y: 0 };
+
+			const onStart = (e) => {
+			if (e.target.classList.contains('node-title') || e.target.classList.contains('port') || e.target.closest('.node-btn')) {
+			return;
+			}
+			if (e.touches && e.touches.length > 1) return;
+			e.stopPropagation();
+
+			// Если активен режим соединения кнопкой
+			if (state.connectMode) {
+			if (!state.connectSourceId) {
+			state.connectSourceId = node.id;
+			renderAll();
+			} else if (state.connectSourceId !== node.id) {
+			createEdge(state.connectSourceId, node.id);
+			state.connectSourceId = null;
+			setConnectMode(false);
+			renderAll();
+			}
+			return;
+			}
+
+			state.selectedNodeId = node.id;
+			syncColorPicker(node.color);
+			renderAll();
+
+			isDragging = true;
+			startPoint = getClientCoords(e);
+			startPos = { x: node.x, y: node.y };
+			};
+
+			const onMove = (e) => {
+			if (!isDragging) return;
+			if (e.touches && e.touches.length > 1) {
+			isDragging = false;
+			return;
+			}
+			if (e.cancelable) e.preventDefault();
+			const pt = getClientCoords(e);
+			const dx = (pt.x - startPoint.x) / state.scale;
+			const dy = (pt.y - startPoint.y) / state.scale;
+			node.x = Math.round(startPos.x + dx);
+			node.y = Math.round(startPos.y + dy);
+			el.style.left = node.x + 'px';
+			el.style.top = node.y + 'px';
+			renderEdges();
+			};
+
+			const onEnd = () => {
+			if (isDragging) {
+			isDragging = false;
+			saveToStorage();
+			}
+			};
+
+			el.addEventListener('mousedown', onStart);
+			el.addEventListener('touchstart', onStart, { passive: false });
+
+			window.addEventListener('mousemove', onMove);
+			window.addEventListener('touchmove', onMove, { passive: false });
+
+			window.addEventListener('mouseup', onEnd);
+			window.addEventListener('touchend', onEnd);
+			}
+
+			// Протягивание линии от порта мышью или пальцем
+			function startDragConnection(sourceId) {
+			const sourceNode = state.nodes.find(n => n.id === sourceId);
+			if (!sourceNode) return;
+
+			tempEdge.style.display = 'block';
+
+			function onMove(e) {
+			if (e.cancelable) e.preventDefault();
+			const pt = getClientCoords(e);
+			const startCenter = getNodeCenter(sourceNode);
+			const pointerWorld = screenToWorld(pt.x, pt.y);
+			const d = buildCurvePath(startCenter, pointerWorld);
+			tempEdge.setAttribute('d', d);
+			}
+
+			function onUp(e) {
+			tempEdge.style.display = 'none';
+			window.removeEventListener('mousemove', onMove);
+			window.removeEventListener('mouseup', onUp);
+			window.removeEventListener('touchmove', onMove);
+			window.removeEventListener('touchend', onUp);
+
+			const pt = getClientCoords(e);
+			const elemUnder = document.elementFromPoint(pt.x, pt.y);
+			const targetEl = elemUnder ? elemUnder.closest('.node') : null;
+			if (targetEl && targetEl.id !== sourceId) {
+			createEdge(sourceId, targetEl.id);
+			}
+			}
+
+			window.addEventListener('mousemove', onMove);
+			window.addEventListener('mouseup', onUp);
+			window.addEventListener('touchmove', onMove, { passive: false });
+			window.addEventListener('touchend', onUp);
+			}
+
+			function startConnectionFrom(nodeId) {
+			setConnectMode(true);
+			state.connectSourceId = nodeId;
+			renderAll();
+			}
+
+			function setConnectMode(active) {
+			state.connectMode = active;
+			if (!active) state.connectSourceId = null;
+			btnConnectMode.classList.toggle('active-mode', active);
+			btnConnectMode.textContent = active ? '2-я плашка...' : '🔗 Связать';
+			renderAll();
+			}
+
+			function getNodeCenter(node) {
+			const el = document.getElementById(node.id);
+			const w = el ? el.offsetWidth : 165;
+			const h = el ? el.offsetHeight : 65;
+			return { x: node.x + w / 2, y: node.y + h / 2, w, h };
+			}
+
+			function getAnchorPoint(fromBox, toBox) {
+			const dx = toBox.x - fromBox.x;
+			const dy = toBox.y - fromBox.y;
+			if (dx === 0 && dy === 0) return { x: fromBox.x, y: fromBox.y };
+
+			const halfW = fromBox.w / 2 + 4;
+			const halfH = fromBox.h / 2 + 4;
+			const scaleX = Math.abs(dx) / halfW;
+			const scaleY = Math.abs(dy) / halfH;
+			const scale = Math.max(scaleX, scaleY);
+
+			return {
+			x: fromBox.x + dx / scale,
+			y: fromBox.y + dy / scale
+			};
+			}
+
+			function buildCurvePath(p1, p2) {
+			const dx = p2.x - p1.x;
+			const dy = p2.y - p1.y;
+			const dist = Math.hypot(dx, dy);
+			const offset = Math.min(80, dist * 0.35);
+
+			if (Math.abs(dx) > Math.abs(dy)) {
+			const cx1 = p1.x + (dx > 0 ? offset : -offset);
+			const cx2 = p2.x - (dx > 0 ? offset : -offset);
+			return `M ${p1.x} ${p1.y} C ${cx1} ${p1.y}, ${cx2} ${p2.y}, ${p2.x} ${p2.y}`;
+			} else {
+			const cy1 = p1.y + (dy > 0 ? offset : -offset);
+			const cy2 = p2.y - (dy > 0 ? offset : -offset);
+			return `M ${p1.x} ${p1.y} C ${p1.x} ${cy1}, ${p2.x} ${cy2}, ${p2.x} ${p2.y}`;
+			}
+			}
+
+			// Отрисовка всех связей
+			function renderEdges() {
+			edgesGroup.innerHTML = '';
+
+			state.edges.forEach(edge => {
+			const fromNode = state.nodes.find(n => n.id === edge.from);
+			const toNode = state.nodes.find(n => n.id === edge.to);
+			if (!fromNode || !toNode) return;
+
+			const c1 = getNodeCenter(fromNode);
+			const c2 = getNodeCenter(toNode);
+			const p1 = getAnchorPoint(c1, c2);
+			const p2 = getAnchorPoint(c2, c1);
+			const d = buildCurvePath(p1, p2);
+
+			const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+			group.classList.add('edge-group');
+
+			// Широкая невидимая зона касания для удобного удаления пальцем
+			const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+			hitArea.setAttribute('d', d);
+			hitArea.classList.add('edge-hit-area');
+
+			const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+			path.setAttribute('d', d);
+			path.classList.add('edge-path');
+
+			let labelText = '';
+			if (edge.type === 'sequential') {
+			path.setAttribute('stroke', '#38bdf8');
+			path.setAttribute('marker-end', 'url(#arrow-seq)');
+			labelText = '→';
+			} else if (edge.type === 'parallel') {
+			path.setAttribute('stroke', '#34d399');
+			path.setAttribute('stroke-dasharray', '7,5');
+			path.setAttribute('marker-end', 'url(#arrow-par)');
+			labelText = '∥';
+			} else {
+			path.setAttribute('stroke', '#c084fc');
+			path.setAttribute('stroke-width', '2');
+			labelText = '•';
+			}
+
+			const removeEdge = (e) => {
+			e.stopPropagation();
+			state.edges = state.edges.filter(item => item.id !== edge.id);
+			renderEdges();
+			saveToStorage();
+			};
+
+			hitArea.addEventListener('click', removeEdge);
+			hitArea.addEventListener('touchend', removeEdge);
+
+			group.appendChild(hitArea);
+			group.appendChild(path);
+
+			const midX = (p1.x + p2.x) / 2;
+			const midY = (p1.y + p2.y) / 2 - 6;
+			const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+			text.setAttribute('x', midX);
+			text.setAttribute('y', midY);
+			text.classList.add('edge-label');
+			text.textContent = labelText;
+			group.appendChild(text);
+
+			edgesGroup.appendChild(group);
+			});
+			}
+
+			function renderAll() {
+			Array.from(nodesLayer.children).forEach(child => {
+			if (!state.nodes.some(n => n.id === child.id)) {
+			child.remove();
+			}
+			});
+			state.nodes.forEach(renderNode);
+			renderEdges();
+			updateEmptyState();
+			}
+
+			function deleteNode(id) {
+			state.nodes = state.nodes.filter(n => n.id !== id);
+			state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+			if (state.selectedNodeId === id) state.selectedNodeId = null;
+			renderAll();
+			saveToStorage();
+			}
+
+			// Панорамирование одним пальцем/мышью и зум двумя пальцами (Pinch-to-Zoom)
+			let isPanning = false;
+			let panStart = { x: 0, y: 0 };
+			let initialPinchDist = null;
+			let initialScale = 1;
+			let lastTapTime = 0;
+
+			function getPinchDistance(touches) {
+			return Math.hypot(
+			touches[0].clientX - touches[1].clientX,
+			touches[0].clientY - touches[1].clientY
+			);
+			}
+
+			function getPinchCenter(touches) {
+			return {
+			x: (touches[0].clientX + touches[1].clientX) / 2,
+			y: (touches[0].clientY + touches[1].clientY) / 2
+			};
+			}
+
+			function zoomAt(newScale, centerX, centerY) {
+			newScale = Math.min(2.5, Math.max(0.3, newScale));
+			state.pan.x = centerX - (centerX - state.pan.x) * (newScale / state.scale);
+			state.pan.y = centerY - (centerY - state.pan.y) * (newScale / state.scale);
+			state.scale = newScale;
+			updateTransform();
+			}
+
+			viewport.addEventListener('mousedown', (e) => {
+			if (e.target === viewport || e.target === world || e.target.tagName === 'svg') {
+			state.selectedNodeId = null;
+			if (state.connectMode) setConnectMode(false);
+			renderAll();
+
+			isPanning = true;
+			viewport.classList.add('panning');
+			panStart = { x: e.clientX - state.pan.x, y: e.clientY - state.pan.y };
+			}
+			});
+
+			viewport.addEventListener('touchstart', (e) => {
+			if (e.touches.length === 2) {
+			isPanning = false;
+			initialPinchDist = getPinchDistance(e.touches);
+			initialScale = state.scale;
+			return;
+			}
+
+			if (e.touches.length === 1 && (e.target === viewport || e.target === world || e.target.tagName === 'svg')) {
+			// Проверка двойного касания (double-tap) для создания плашки на телефоне
+			const now = Date.now();
+			if (now - lastTapTime < 300) {
+          const pos = screenToWorld(e.touches[0].clientX, e.touches[0].clientY);
+          const node = createNode(pos.x - 75, pos.y - 30);
+          state.selectedNodeId = node.id;
           renderAll();
-          updateTransform();
-          return;
-        } catch (e) {
-          console.error('Ошибка чтения сохранения', e);
-        }
-      }
-      loadPreset('network');
-    }
-
-    function saveToStorage() {
-      localStorage.setItem('node_network_data', JSON.stringify({
-        nodes: state.nodes,
-        edges: state.edges,
-        nextId: state.nextId
-      }));
-    }
-
-    // Обновление трансформации поля (зум и панорамирование)
-    function updateTransform() {
-      world.style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.scale})`;
-      viewport.style.backgroundPosition = `${state.pan.x}px ${state.pan.y}px`;
-      viewport.style.backgroundSize = `${28 * state.scale}px ${28 * state.scale}px`;
-      zoomLabel.textContent = `${Math.round(state.scale * 100)}%`;
-    }
-
-    // Перевод экранных координат в координаты холста
-    function screenToWorld(clientX, clientY) {
-      return {
-        x: (clientX - state.pan.x) / state.scale,
-        y: (clientY - state.pan.y) / state.scale
-      };
-    }
-
-    // Создание плашки
-    function createNode(x, y, title = '', color = state.activeColor, tag = 'Узел') {
-      const id = 'node_' + state.nextId++;
-      const node = {
-        id,
-        x: Math.round(x),
-        y: Math.round(y),
-        title: title || `Плашка #${state.nextId - 1}`,
-        color,
-        tag
-      };
-      state.nodes.push(node);
-      renderNode(node);
-      saveToStorage();
-      return node;
-    }
-
-    // Создание связи
-    function createEdge(fromId, toId, type = edgeTypeSelect.value) {
-      if (!fromId || !toId || fromId === toId) return;
-      // Проверка на дубликат
-      const exists = state.edges.some(e =>
-        (e.from === fromId && e.to === toId && e.type === type) ||
-        (type === 'network' && e.from === toId && e.to === fromId && e.type === 'network')
-      );
-      if (exists) return;
-
-      state.edges.push({
-        id: 'edge_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        from: fromId,
-        to: toId,
-        type
-      });
-      renderEdges();
-      saveToStorage();
-    }
-
-    // Отрисовка одной плашки
-    function renderNode(node) {
-      let el = document.getElementById(node.id);
-      if (!el) {
-        el = document.createElement('div');
-        el.id = node.id;
-        el.className = 'node';
-        nodesLayer.appendChild(el);
-        setupNodeEvents(el, node);
-      }
-
-      el.style.left = node.x + 'px';
-      el.style.top = node.y + 'px';
-      el.style.borderColor = node.color;
-
-      el.classList.toggle('selected', state.selectedNodeId === node.id);
-      el.classList.toggle('connect-source', state.connectSourceId === node.id);
-
-      el.innerHTML = `
-        <div class="port port-top" data-node="${node.id}"></div>
-        <div class="port port-right" data-node="${node.id}"></div>
-        <div class="port port-bottom" data-node="${node.id}"></div>
-        <div class="port port-left" data-node="${node.id}"></div>
-        <div class="node-header">
-          <span class="node-badge" style="color: ${node.color};">${escapeHtml(node.tag)}</span>
-          <div class="node-actions">
-            <button class="node-btn btn-link-quick" title="Связать с другой плашкой">🔗</button>
-            <button class="node-btn btn-del-node" title="Удалить плашку">✕</button>
-          </div>
-        </div>
-        <div class="node-title" contenteditable="true" spellcheck="false">${escapeHtml(node.title)}</div>
-      `;
-
-      // Обработчики внутри плашки
-      const titleEl = el.querySelector('.node-title');
-      titleEl.addEventListener('input', () => {
-        node.title = titleEl.innerText;
-        saveToStorage();
-        renderEdges();
-      });
-      titleEl.addEventListener('mousedown', e => e.stopPropagation());
-
-      el.querySelector('.btn-del-node').addEventListener('click', (e) => {
-        e.stopPropagation();
-        deleteNode(node.id);
-      });
-
-      el.querySelector('.btn-link-quick').addEventListener('click', (e) => {
-        e.stopPropagation();
-        startConnectionFrom(node.id);
-      });
-
-      // Перетаскивание от портов для создания связи
-      el.querySelectorAll('.port').forEach(port => {
-        port.addEventListener('mousedown', (e) => {
-          e.stopPropagation();
-          startDragConnection(node.id, e);
-        });
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    // События перетаскивания и выбора плашки
-    function setupNodeEvents(el, node) {
-      let isDragging = false;
-      let startMouse = { x: 0, y: 0 };
-      let startPos = { x: 0, y: 0 };
-
-      el.addEventListener('mousedown', (e) => {
-        if (e.target.classList.contains('node-title') || e.target.classList.contains('port')) return;
-        e.stopPropagation();
-
-        // Если активен режим соединения
-        if (state.connectMode) {
-          if (!state.connectSourceId) {
-            state.connectSourceId = node.id;
-            renderAll();
-          } else if (state.connectSourceId !== node.id) {
-            createEdge(state.connectSourceId, node.id);
-            state.connectSourceId = null;
-            setConnectMode(false);
-            renderAll();
-          }
+          lastTapTime = 0;
           return;
         }
+        lastTapTime = now;
 
-        state.selectedNodeId = node.id;
-        syncColorPicker(node.color);
-        renderAll();
-
-        isDragging = true;
-        startMouse = { x: e.clientX, y: e.clientY };
-        startPos = { x: node.x, y: node.y };
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const dx = (e.clientX - startMouse.x) / state.scale;
-        const dy = (e.clientY - startMouse.y) / state.scale;
-        node.x = Math.round(startPos.x + dx);
-        node.y = Math.round(startPos.y + dy);
-        el.style.left = node.x + 'px';
-        el.style.top = node.y + 'px';
-        renderEdges();
-      });
-
-      window.addEventListener('mouseup', () => {
-        if (isDragging) {
-          isDragging = false;
-          saveToStorage();
-        }
-      });
-    }
-
-    // Протягивание линии от порта мышкой
-    function startDragConnection(sourceId, startEvent) {
-      const sourceNode = state.nodes.find(n => n.id === sourceId);
-      if (!sourceNode) return;
-
-      tempEdge.style.display = 'block';
-
-      function onMove(e) {
-        const startCenter = getNodeCenter(sourceNode);
-        const mouseWorld = screenToWorld(e.clientX, e.clientY);
-        const d = buildCurvePath(startCenter, mouseWorld);
-        tempEdge.setAttribute('d', d);
-      }
-
-      function onUp(e) {
-        tempEdge.style.display = 'none';
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-
-        const targetEl = e.target.closest('.node');
-        if (targetEl && targetEl.id !== sourceId) {
-          createEdge(sourceId, targetEl.id);
-        }
-      }
-
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    }
-
-    function startConnectionFrom(nodeId) {
-      setConnectMode(true);
-      state.connectSourceId = nodeId;
-      renderAll();
-    }
-
-    function setConnectMode(active) {
-      state.connectMode = active;
-      if (!active) state.connectSourceId = null;
-      btnConnectMode.classList.toggle('active-mode', active);
-      btnConnectMode.textContent = active ? 'Выберите 2-ю плашку...' : '🔗 Связать';
-      renderAll();
-    }
-
-    // Получение центра плашки и точки пересечения с её границей
-    function getNodeCenter(node) {
-      const el = document.getElementById(node.id);
-      const w = el ? el.offsetWidth : 180;
-      const h = el ? el.offsetHeight : 70;
-      return { x: node.x + w / 2, y: node.y + h / 2, w, h };
-    }
-
-    function getAnchorPoint(fromBox, toBox) {
-      const dx = toBox.x - fromBox.x;
-      const dy = toBox.y - fromBox.y;
-      if (dx === 0 && dy === 0) return { x: fromBox.x, y: fromBox.y };
-
-      const halfW = fromBox.w / 2 + 4;
-      const halfH = fromBox.h / 2 + 4;
-      const scaleX = Math.abs(dx) / halfW;
-      const scaleY = Math.abs(dy) / halfH;
-      const scale = Math.max(scaleX, scaleY);
-
-      return {
-        x: fromBox.x + dx / scale,
-        y: fromBox.y + dy / scale
-      };
-    }
-
-    function buildCurvePath(p1, p2) {
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      const dist = Math.hypot(dx, dy);
-      const offset = Math.min(80, dist * 0.35);
-
-      if (Math.abs(dx) > Math.abs(dy)) {
-        const cx1 = p1.x + (dx > 0 ? offset : -offset);
-        const cx2 = p2.x - (dx > 0 ? offset : -offset);
-        return `M ${p1.x} ${p1.y} C ${cx1} ${p1.y}, ${cx2} ${p2.y}, ${p2.x} ${p2.y}`;
-      } else {
-        const cy1 = p1.y + (dy > 0 ? offset : -offset);
-        const cy2 = p2.y - (dy > 0 ? offset : -offset);
-        return `M ${p1.x} ${p1.y} C ${p1.x} ${cy1}, ${p2.x} ${cy2}, ${p2.x} ${p2.y}`;
-      }
-    }
-
-    // Отрисовка всех связей
-    function renderEdges() {
-      edgesGroup.innerHTML = '';
-
-      state.edges.forEach(edge => {
-        const fromNode = state.nodes.find(n => n.id === edge.from);
-        const toNode = state.nodes.find(n => n.id === edge.to);
-        if (!fromNode || !toNode) return;
-
-        const c1 = getNodeCenter(fromNode);
-        const c2 = getNodeCenter(toNode);
-        const p1 = getAnchorPoint(c1, c2);
-        const p2 = getAnchorPoint(c2, c1);
-
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', buildCurvePath(p1, p2));
-        path.classList.add('edge-path');
-
-        let labelText = '';
-        if (edge.type === 'sequential') {
-          path.setAttribute('stroke', '#38bdf8');
-          path.setAttribute('marker-end', 'url(#arrow-seq)');
-          labelText = '→';
-        } else if (edge.type === 'parallel') {
-          path.setAttribute('stroke', '#34d399');
-          path.setAttribute('stroke-dasharray', '7,5');
-          path.setAttribute('marker-end', 'url(#arrow-par)');
-          labelText = '∥';
-        } else {
-          path.setAttribute('stroke', '#c084fc');
-          path.setAttribute('stroke-width', '2');
-          labelText = '•';
-        }
-
-        path.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.edges = state.edges.filter(item => item.id !== edge.id);
-          renderEdges();
-          saveToStorage();
-        });
-
-        edgesGroup.appendChild(path);
-
-        // Метка по центру линии
-        const midX = (p1.x + p2.x) / 2;
-        const midY = (p1.y + p2.y) / 2 - 6;
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', midX);
-        text.setAttribute('y', midY);
-        text.classList.add('edge-label');
-        text.textContent = labelText;
-        edgesGroup.appendChild(text);
-      });
-    }
-
-    function renderAll() {
-      // Удаляем DOM-узлы, которых больше нет в state
-      Array.from(nodesLayer.children).forEach(child => {
-        if (!state.nodes.some(n => n.id === child.id)) {
-          child.remove();
-        }
-      });
-      state.nodes.forEach(renderNode);
-      renderEdges();
-    }
-
-    function deleteNode(id) {
-      state.nodes = state.nodes.filter(n => n.id !== id);
-      state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
-      if (state.selectedNodeId === id) state.selectedNodeId = null;
-      renderAll();
-      saveToStorage();
-    }
-
-    // Панорамирование и зум холста
-    let isPanning = false;
-    let panStart = { x: 0, y: 0 };
-
-    viewport.addEventListener('mousedown', (e) => {
-      if (e.target === viewport || e.target === world || e.target.tagName === 'svg') {
         state.selectedNodeId = null;
         if (state.connectMode) setConnectMode(false);
         renderAll();
 
         isPanning = true;
-        viewport.classList.add('panning');
-        panStart = { x: e.clientX - state.pan.x, y: e.clientY - state.pan.y };
+        panStart = {
+          x: e.touches[0].clientX - state.pan.x,
+          y: e.touches[0].clientY - state.pan.y
+        };
       }
-    });
+    }, { passive: false });
 
     window.addEventListener('mousemove', (e) => {
       if (!isPanning) return;
@@ -811,93 +1054,117 @@
       updateTransform();
     });
 
-    window.addEventListener('mouseup', () => {
-      isPanning = false;
-      viewport.classList.remove('panning');
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && initialPinchDist) {
+			if (e.cancelable) e.preventDefault();
+			const dist = getPinchDistance(e.touches);
+			const center = getPinchCenter(e.touches);
+			const nextScale = initialScale * (dist / initialPinchDist);
+			zoomAt(nextScale, center.x, center.y);
+			return;
+			}
+
+			if (isPanning && e.touches.length === 1) {
+			if (e.cancelable) e.preventDefault();
+			state.pan.x = e.touches[0].clientX - panStart.x;
+			state.pan.y = e.touches[0].clientY - panStart.y;
+			updateTransform();
+			}
+			}, { passive: false });
+
+			window.addEventListener('mouseup', () => {
+			isPanning = false;
+			viewport.classList.remove('panning');
+			});
+
+			window.addEventListener('touchend', (e) => {
+			if (e.touches.length < 2) initialPinchDist = null;
+      if (e.touches.length === 0) isPanning = false;
     });
 
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
       const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-      const newScale = Math.min(2.5, Math.max(0.3, state.scale * zoomFactor));
-
-      const mouseX = e.clientX;
-      const mouseY = e.clientY;
-      state.pan.x = mouseX - (mouseX - state.pan.x) * (newScale / state.scale);
-      state.pan.y = mouseY - (mouseY - state.pan.y) * (newScale / state.scale);
-      state.scale = newScale;
-      updateTransform();
+      zoomAt(state.scale * zoomFactor, e.clientX, e.clientY);
     }, { passive: false });
 
-    // Двойной клик для создания плашки
+    // Кнопки масштабирования для телефона и ПК
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      zoomAt(state.scale * 1.2, window.innerWidth / 2, window.innerHeight / 2);
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      zoomAt(state.scale * 0.8, window.innerWidth / 2, window.innerHeight / 2);
+    });
+
+    // Двойной клик мышью для создания плашки
     viewport.addEventListener('dblclick', (e) => {
       if (e.target !== viewport && e.target !== world && e.target.tagName !== 'svg') return;
-      const pos = screenToWorld(e.clientX, e.clientY);
-      const node = createNode(pos.x - 80, pos.y - 30);
-      state.selectedNodeId = node.id;
-      renderAll();
-    });
+			const pos = screenToWorld(e.clientX, e.clientY);
+			const node = createNode(pos.x - 80, pos.y - 30);
+			state.selectedNodeId = node.id;
+			renderAll();
+			});
 
-    // Кнопки панели управления
-    document.getElementById('btn-add-node').addEventListener('click', () => {
-      const center = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
-      const offset = (state.nodes.length % 6) * 24;
-      const node = createNode(center.x - 80 + offset, center.y - 35 + offset);
-      state.selectedNodeId = node.id;
-      renderAll();
-    });
+			// Кнопка "+ Плашка"
+			document.getElementById('btn-add-node').addEventListener('click', () => {
+			const center = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+			const offset = (state.nodes.length % 5) * 22;
+			const node = createNode(center.x - 75 + offset, center.y - 35 + offset);
+			state.selectedNodeId = node.id;
+			renderAll();
+			});
 
-    btnConnectMode.addEventListener('click', () => {
-      setConnectMode(!state.connectMode);
-    });
+			btnConnectMode.addEventListener('click', () => {
+			setConnectMode(!state.connectMode);
+			});
 
-    // Выбор цвета
-    function syncColorPicker(color) {
-      state.activeColor = color;
-      document.querySelectorAll('.color-dot').forEach(dot => {
-        dot.classList.toggle('active', dot.dataset.color === color);
-      });
-    }
+			// Выбор цвета
+			function syncColorPicker(color) {
+			state.activeColor = color;
+			document.querySelectorAll('.color-dot').forEach(dot => {
+			dot.classList.toggle('active', dot.dataset.color === color);
+			});
+			}
 
-    document.getElementById('color-picker').addEventListener('click', (e) => {
-      const dot = e.target.closest('.color-dot');
-      if (!dot) return;
-      const color = dot.dataset.color;
-      syncColorPicker(color);
+			document.getElementById('color-picker').addEventListener('click', (e) => {
+			const dot = e.target.closest('.color-dot');
+			if (!dot) return;
+			const color = dot.dataset.color;
+			syncColorPicker(color);
 
-      if (state.selectedNodeId) {
-        const node = state.nodes.find(n => n.id === state.selectedNodeId);
-        if (node) {
-          node.color = color;
-          renderNode(node);
-          saveToStorage();
-        }
-      }
-    });
+			if (state.selectedNodeId) {
+			const node = state.nodes.find(n => n.id === state.selectedNodeId);
+			if (node) {
+			node.color = color;
+			renderNode(node);
+			saveToStorage();
+			}
+			}
+			});
 
-    // Готовые шаблоны структур
-    function loadPreset(type) {
-      state.nodes = [];
-      state.edges = [];
-      state.nextId = 1;
-      state.pan = { x: 100, y: 140 };
-      state.scale = 1;
+			// Готовые шаблоны по нажатию
+			function loadPreset(type) {
+			state.nodes = [];
+			state.edges = [];
+			state.nextId = 1;
+			state.pan = { x: 40, y: 110 };
+			state.scale = window.innerWidth < 768 ? 0.75 : 1;
       updateTransform();
 
       if (type === 'sequential') {
-        const n1 = createNode(60, 140, '1. Идея и ТЗ', '#3b82f6', 'Этап 1');
-        const n2 = createNode(310, 140, '2. Прототип', '#3b82f6', 'Этап 2');
-        const n3 = createNode(560, 140, '3. Разработка', '#10b981', 'Этап 3');
-        const n4 = createNode(810, 140, '4. Релиз', '#a855f7', 'Финал');
+        const n1 = createNode(40, 120, '1. Идея и ТЗ', '#3b82f6', 'Этап 1');
+        const n2 = createNode(260, 120, '2. Прототип', '#3b82f6', 'Этап 2');
+        const n3 = createNode(480, 120, '3. Разработка', '#10b981', 'Этап 3');
+        const n4 = createNode(700, 120, '4. Релиз', '#a855f7', 'Финал');
         createEdge(n1.id, n2.id, 'sequential');
         createEdge(n2.id, n3.id, 'sequential');
         createEdge(n3.id, n4.id, 'sequential');
       } else if (type === 'parallel') {
-        const start = createNode(60, 160, 'Входящая задача', '#f59e0b', 'Старт');
-        const p1 = createNode(340, 40, 'Поток A: Дизайн', '#10b981', 'Параллельно');
-        const p2 = createNode(340, 160, 'Поток B: Бэкенд', '#10b981', 'Параллельно');
-        const p3 = createNode(340, 280, 'Поток C: Тесты', '#10b981', 'Параллельно');
-        const end = createNode(640, 160, 'Сборка проекта', '#3b82f6', 'Слияние');
+        const start = createNode(40, 150, 'Входящая задача', '#f59e0b', 'Старт');
+        const p1 = createNode(280, 30, 'Поток A: Дизайн', '#10b981', 'Параллельно');
+        const p2 = createNode(280, 150, 'Поток B: Бэкенд', '#10b981', 'Параллельно');
+        const p3 = createNode(280, 270, 'Поток C: Тесты', '#10b981', 'Параллельно');
+        const end = createNode(540, 150, 'Сборка проекта', '#3b82f6', 'Слияние');
         createEdge(start.id, p1.id, 'parallel');
         createEdge(start.id, p2.id, 'parallel');
         createEdge(start.id, p3.id, 'parallel');
@@ -905,11 +1172,11 @@
         createEdge(p2.id, end.id, 'sequential');
         createEdge(p3.id, end.id, 'sequential');
       } else if (type === 'network') {
-        const hub = createNode(360, 160, 'Центральный узел', '#a855f7', 'Хаб');
-        const a = createNode(100, 50, 'Сервер API', '#3b82f6', 'Узел');
-        const b = createNode(640, 50, 'База данных', '#10b981', 'Узел');
-        const c = createNode(100, 280, 'Клиент Web', '#f59e0b', 'Узел');
-        const d = createNode(640, 280, 'Аналитика', '#ef4444', 'Узел');
+        const hub = createNode(270, 150, 'Центральный узел', '#a855f7', 'Хаб');
+        const a = createNode(40, 40, 'Сервер API', '#3b82f6', 'Узел');
+        const b = createNode(510, 40, 'База данных', '#10b981', 'Узел');
+        const c = createNode(40, 270, 'Клиент Web', '#f59e0b', 'Узел');
+        const d = createNode(510, 270, 'Аналитика', '#ef4444', 'Узел');
         createEdge(hub.id, a.id, 'network');
         createEdge(hub.id, b.id, 'network');
         createEdge(hub.id, c.id, 'network');
@@ -947,38 +1214,38 @@
         try {
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.nodes) && Array.isArray(data.edges)) {
-            state.nodes = data.nodes;
-            state.edges = data.edges;
-            state.nextId = state.nodes.length + 10;
-            renderAll();
-            saveToStorage();
-          }
-        } catch (err) {
-          alert('Неверный формат JSON-файла');
-        }
-      };
-      reader.readAsText(file);
-      fileInput.value = '';
-    });
+			state.nodes = data.nodes;
+			state.edges = data.edges;
+			state.nextId = state.nodes.length + 10;
+			renderAll();
+			saveToStorage();
+			}
+			} catch (err) {
+			alert('Неверный формат JSON-файла');
+			}
+			};
+			reader.readAsText(file);
+			fileInput.value = '';
+			});
 
-    // Очистка
-    document.getElementById('btn-clear').addEventListener('click', () => {
-      if (confirm('Очистить всё рабочее поле?')) {
-        state.nodes = [];
-        state.edges = [];
-        renderAll();
-        saveToStorage();
-      }
-    });
+			// Очистка
+			document.getElementById('btn-clear').addEventListener('click', () => {
+			if (confirm('Очистить всё рабочее поле?')) {
+			state.nodes = [];
+			state.edges = [];
+			state.selectedNodeId = null;
+			renderAll();
+			saveToStorage();
+			}
+			});
 
-    // Удаление выбранной плашки клавишей Delete (если не редактируется текст)
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Delete' && state.selectedNodeId && document.activeElement.contentEditable !== 'true') {
-        deleteNode(state.selectedNodeId);
-      }
-    });
+			window.addEventListener('keydown', (e) => {
+			if (e.key === 'Delete' && state.selectedNodeId && document.activeElement.contentEditable !== 'true') {
+			deleteNode(state.selectedNodeId);
+			}
+			});
 
-    init();
-  </script>
-</body>
+			init();
+		</script>
+	</body>
 </html>
